@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>機械不具合記録</title>
+  <style>
+    :root{
+      --bg:#f8fafc;
+      --card:#ffffff;
+      --line:#dbe3ee;
+      --text:#0f172a;
+      --muted:#64748b;
+      --soft:#f1f5f9;
+      --blue:#2563eb;
+      --green:#16a34a;
+      --shadow:0 8px 24px rgba(15,23,42,0.08);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;background:var(--bg);color:var(--text)}
+    .wrap{max-width:1320px;margin:0 auto;padding:18px}
+    .hero,.card{background:var(--card);border:1px solid rgba(219,227,238,.95);border-radius:26px;box-shadow:var(--shadow)}
+    .hero{padding:22px;display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:18px}
+    .badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+    .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+    .badge.outline{background:#fff;color:#334155;border:1px solid var(--line);font-weight:600}
+    h1{margin:0;font-size:30px;line-height:1.2}
+    .sub{margin:10px 0 0;color:var(--muted);line-height:1.65;font-size:14px}
+    .hero-note{min-width:240px;background:var(--soft);border-radius:16px;padding:13px 15px;color:#334155;font-size:13px;line-height:1.6;border:1px solid var(--line)}
+    .grid{display:grid;grid-template-columns:1.3fr 0.92fr;gap:18px}
+    .stack{display:flex;flex-direction:column;gap:18px}
+    .card{padding:20px}
+    .card h2{margin:0 0 14px;font-size:21px}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .full{grid-column:1/-1}
+    .field{display:flex;flex-direction:column;gap:7px}
+    label{font-size:13px;font-weight:700;color:#334155}
+    input,select,textarea{width:100%;padding:11px 13px;border:1px solid #cbd5e1;border-radius:13px;font-size:14px;background:#fff;color:var(--text)}
+    input[type="file"]{padding:10px;background:#fff}
+    textarea{min-height:100px;resize:vertical;line-height:1.55}
+    input:focus,select:focus,textarea:focus{outline:none;border-color:#60a5fa;box-shadow:0 0 0 4px rgba(96,165,250,.15)}
+    .cost-boxes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .cost-box{border-radius:16px;background:var(--soft);padding:14px;border:1px solid var(--line)}
+    .cost-box .small{font-size:12px;color:var(--muted);margin-bottom:4px}
+    .cost-box .big{font-size:28px;font-weight:800}
+    .actions{display:flex;gap:12px;flex-wrap:wrap}
+    button{border:none;border-radius:15px;padding:12px 16px;font-size:14px;font-weight:700;cursor:pointer;transition:.18s ease}
+    .btn-primary{background:var(--blue);color:#fff}
+    .btn-secondary{background:#fff;color:#1e293b;border:1px solid var(--line)}
+    .btn-print{background:var(--green);color:#fff}
+    .preview-sheet{border:1px solid var(--line);background:#fff;border-radius:18px;padding:18px;box-shadow:inset 0 1px 6px rgba(15,23,42,.04)}
+    .preview-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:12px}
+    .preview-title{margin:0;font-size:21px}
+    .preview-sub{margin:4px 0 0;color:var(--muted);font-size:11px}
+    .preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-bottom:8px}
+    .preview-line{margin-bottom:8px}
+    .preview-line .k{font-size:12px;font-weight:700;color:#334155;margin-bottom:4px}
+    .preview-line .v{background:#f8fafc;border:1px solid var(--line);padding:8px 10px;border-radius:10px;white-space:pre-wrap;word-break:break-word;line-height:1.45;min-height:36px;font-size:12px}
+    .notice{margin-top:12px;padding:13px 15px;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:15px;color:#166534;font-size:13px;line-height:1.55}
+    .list-empty{border:1px dashed var(--line);border-radius:16px;padding:20px;color:var(--muted);font-size:14px;background:#fff}
+    .saved-list{max-height:500px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+    .saved-item{border:1px solid var(--line);border-radius:16px;padding:13px;background:#fff}
+    .saved-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+    .saved-title{font-weight:800;margin-bottom:3px}
+    .saved-sub{font-size:12px;color:var(--muted)}
+    .saved-body{margin-top:9px;color:#334155;font-size:14px}
+    .saved-foot{margin-top:10px;display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted)}
+    .photo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:10px}
+    .photo-box{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
+    .photo-box img{width:100%;height:100%;object-fit:cover;display:block}
+    .photo-placeholder{color:var(--muted);font-size:12px;text-align:center;padding:14px;line-height:1.5}
+    .print-sheet{display:none}
+    @media (max-width:1100px){.grid{grid-template-columns:1fr}}
+    @media (max-width:720px){.hero{flex-direction:column}.form-grid,.cost-boxes,.preview-grid,.photo-grid{grid-template-columns:1fr}h1{font-size:25px}.wrap{padding:12px}.card,.hero{padding:16px}}
+    @page{size:A4 portrait;margin:10mm}
+    @media print{
+      body{background:#fff}.wrap{max-width:none;padding:0}.hero,.grid,.actions,.saved-list,.list-empty,.notice{display:none !important}
+      .print-sheet{display:block !important;width:190mm;height:277mm; max-height:277mm; overflow:hidden;margin:0 auto;border:1px solid #999;padding:6mm 7mm 5mm 7mm;font-size:10pt;color:#000;page-break-inside:avoid}
+      .ps-title{font-size:15pt;font-weight:700;text-align:center;margin-bottom:4mm;letter-spacing:.03em}
+      .ps-row{display:grid;grid-template-columns:28mm 1fr;gap:2mm;margin-bottom:2mm}
+      .ps-row-2{display:grid;grid-template-columns:28mm 1fr 28mm 1fr;gap:2mm;margin-bottom:2mm}
+      .ps-label{border:1px solid #666;background:#f3f4f6;padding:2mm 2.2mm;font-weight:700;line-height:1.35}
+      .ps-value{border:1px solid #666;padding:2mm 2.2mm;line-height:1.42;white-space:pre-wrap;word-break:break-word}
+      .ps-area{min-height:20mm}.ps-area-sm{min-height:13mm}
+      .ps-cost{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:2mm;margin-top:2mm}
+      .ps-photo-grid{display:grid;gap:1mm;margin-top:0;grid-template-columns:1fr;align-items:stretch}
+      .ps-photo-box{border:1px solid #666;height:60mm;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff;padding:0}
+      .ps-photo-box img{width:100%;height:100%;object-fit:cover;display:block}
+      .screen-only{display:none !important}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap screen-only">
+    <section class="hero">
+      <div>
+        <div class="badges">
+          <span class="badge">試作版</span>
+          <span class="badge outline">QR入力対応想定</span>
+          <span class="badge outline">A4印刷対応</span>
+        </div>
+        <h1>機械不具合記録</h1>
+        <p class="sub">現場から直接入力し、後でPDF化・Googleドライブ保存・履歴検索につなげるためのベース画面です。</p>
+      </div>
+      <div class="hero-note">印刷時はA4縦1枚の帳票レイアウトに切り替わります。<br>写真挿入と自動コスト計算に対応しています。</div>
+    </section>
+
+    <div class="grid">
+      <div class="stack">
+        <section class="card">
+          <h2>基本情報</h2>
+          <div class="form-grid">
+            <div class="field"><label for="date">日付</label><input type="date" id="date"></div>
+            <div class="field"><label for="machineName">機械名称</label><input type="text" id="machineName" placeholder="例：開先機 / バンドソー / ドリルマシン"></div>
+            <div class="field"><label for="department">発生場所（部署）</label>
+              <select id="department">
+                <option value="">部署を選択</option><option>製作部</option><option>設計部</option><option>営業部</option><option>総務部</option>
+                <option>工場1</option><option>工場2</option><option>一次加工</option><option>二次加工</option><option>組立</option><option>塗装</option><option>その他</option>
+              </select>
+            </div>
+            <div class="field"><label for="troubleSpot">不具合箇所</label><input type="text" id="troubleSpot" placeholder="例：モーター部 / 油圧部 / 刃物周辺"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>原因・結果</h2>
+          <div class="form-grid">
+            <div class="field full"><label for="cause">発生原因（推測・仮説でも可）</label><textarea id="cause"></textarea></div>
+            <div class="field full"><label for="resultReport">結果報告</label><textarea id="resultReport"></textarea></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>対処内容</h2>
+          <div class="form-grid">
+            <div class="field full"><label for="vendorName">連絡した業者名</label><input type="text" id="vendorName" placeholder="例：作元 / 機工 / メーカー名"></div>
+            <div class="field full"><label for="repairProcedure">直すための手順・対応経過</label><textarea id="repairProcedure"></textarea></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>コスト算出</h2>
+          <div class="form-grid">
+            <div class="field"><label for="responseMinutes">機械停止時間（分）</label><input type="number" id="responseMinutes" min="0" value="0"><div style="font-size:11px;color:#64748b">人が入力し、時間コストは1分100円で自動計算</div></div>
+            <div class="field"><label for="partCost">部品代・その他費用（円）</label><input type="number" id="partCost" min="0" value="0"><div style="font-size:11px;color:#64748b">部品代などは人が入力</div></div>
+            <div class="full cost-boxes">
+              <div class="cost-box"><div class="small">時間コスト（自動計算）</div><div class="big" id="timeCost">¥0</div></div>
+              <div class="cost-box"><div class="small">合計コスト（自動計算）</div><div class="big" id="totalCost">¥0</div></div>
+            </div>
+            <div class="field full"><label for="remarks">備考</label><textarea id="remarks"></textarea></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>写真</h2>
+          <div class="field full"><label for="photos">写真を挿入</label><input type="file" id="photos" accept="image/*" multiple><div style="font-size:11px;color:#64748b">複数枚選択できます。A4印刷では1枚は全面寄り、2枚は2分割、3枚は3分割で余白が残りにくいよう表示します。</div></div>
+          <div id="photoPreview" class="photo-grid"><div class="photo-box"><div class="photo-placeholder">まだ写真はありません</div></div></div>
+        </section>
+
+        <div class="actions">
+          <button class="btn-primary" id="saveBtn">記録を保存</button>
+          <button class="btn-secondary" id="resetBtn">入力をリセット</button>
+          <button class="btn-print" id="printBtn">印刷 / PDF保存</button>
+        </div>
+      </div>
+
+      <div class="stack">
+        <section class="card">
+          <h2>PDF化イメージ</h2>
+          <div class="preview-sheet">
+            <div class="preview-top">
+              <div><div class="preview-title">不具合記録票</div><div class="preview-sub">Googleドライブ保存用のレイアウト想定</div></div>
+              <span class="badge outline">A4プレビュー</span>
+            </div>
+            <div class="preview-grid">
+              <div class="preview-line"><div class="k">日付</div><div class="v" id="pv-date">-</div></div>
+              <div class="preview-line"><div class="k">機械名称</div><div class="v" id="pv-machineName">-</div></div>
+              <div class="preview-line"><div class="k">発生場所</div><div class="v" id="pv-department">-</div></div>
+              <div class="preview-line"><div class="k">不具合箇所</div><div class="v" id="pv-troubleSpot">-</div></div>
+            </div>
+            <div class="preview-line"><div class="k">発生原因</div><div class="v" id="pv-cause">-</div></div>
+            <div class="preview-line"><div class="k">結果報告</div><div class="v" id="pv-resultReport">-</div></div>
+            <div class="preview-line"><div class="k">連絡業者</div><div class="v" id="pv-vendorName">-</div></div>
+            <div class="preview-line"><div class="k">対応手順</div><div class="v" id="pv-repairProcedure">-</div></div>
+            <div class="preview-line"><div class="k">備考</div><div class="v" id="pv-remarks">-</div></div>
+            <div class="cost-boxes" style="margin-top:10px;">
+              <div class="cost-box"><div class="small">時間コスト</div><div style="font-weight:800" id="pv-timeCost">¥0</div></div>
+              <div class="cost-box"><div class="small">合計コスト</div><div style="font-weight:800" id="pv-totalCost">¥0</div></div>
+            </div>
+            <div class="preview-line" style="margin-top:10px;">
+              <div class="k">写真</div>
+              <div id="pv-photoPreview" class="photo-grid"><div class="photo-box"><div class="photo-placeholder">まだ写真はありません</div></div></div>
+            </div>
+          </div>
+          <div class="notice">未報告理由・対応状況・やり取り内容は削除済みです。<br>機械停止時間から時間コスト、部品代を加えた合計コストは自動計算します。</div>
+        </section>
+
+        <section class="card">
+          <h2>保存済み記録</h2>
+          <div id="emptyState" class="list-empty">まだ保存された記録はありません。</div>
+          <div id="savedList" class="saved-list" style="display:none;"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="print-sheet" id="printSheet">
+    <div class="ps-title">機械不具合記録票</div>
+    <div class="ps-row-2"><div class="ps-label">日付</div><div class="ps-value" id="ps-date"></div><div class="ps-label">機械名称</div><div class="ps-value" id="ps-machineName"></div></div>
+    <div class="ps-row-2"><div class="ps-label">発生場所</div><div class="ps-value" id="ps-department"></div><div class="ps-label">不具合箇所</div><div class="ps-value" id="ps-troubleSpot"></div></div>
+    <div class="ps-row"><div class="ps-label">発生原因</div><div class="ps-value ps-area" id="ps-cause"></div></div>
+    <div class="ps-row"><div class="ps-label">結果報告</div><div class="ps-value ps-area" id="ps-resultReport"></div></div>
+    <div class="ps-row"><div class="ps-label">連絡業者</div><div class="ps-value" id="ps-vendorName"></div></div>
+    <div class="ps-row"><div class="ps-label">対応手順</div><div class="ps-value ps-area-sm" id="ps-repairProcedure"></div></div>
+    <div class="ps-cost"><div class="ps-label">機械停止時間</div><div class="ps-value" id="ps-responseMinutes"></div><div class="ps-label">部品代等</div><div class="ps-value" id="ps-partCost"></div></div>
+    <div class="ps-cost"><div class="ps-label">時間コスト</div><div class="ps-value" id="ps-timeCost"></div><div class="ps-label">合計コスト</div><div class="ps-value" id="ps-totalCost"></div></div>
+    <div class="ps-row" style="margin-top:2mm;"><div class="ps-label">備考</div><div class="ps-value ps-area-sm" id="ps-remarks"></div></div>
+    <div class="ps-row" style="margin-top:0.8mm;grid-template-columns:1fr;"><div class="ps-value" style="padding:0.5mm;"><div id="ps-photoGrid" class="ps-photo-grid"></div></div></div>
+  </div>
+
+  <script>
+    const ids=["date","machineName","department","troubleSpot","cause","resultReport","vendorName","repairProcedure","responseMinutes","partCost","remarks"];
+    const el=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));
+    const photoInput=document.getElementById("photos");
+    const savedList=document.getElementById("savedList");
+    const emptyState=document.getElementById("emptyState");
+    let photoDataUrls=[];
+
+    function todayString(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+    function yen(value){return "¥"+Number(value||0).toLocaleString("ja-JP");}
+    function valueOrDash(v){return (v!==null&&v!==undefined&&String(v).trim()!=="")?v:"-";}
+    function safeClip(v,max=260){v=valueOrDash(v);return String(v).length>max?String(v).slice(0,max)+"…":v;}
+    function setText(id,value){const t=document.getElementById(id);if(t)t.textContent=value;}
+
+    function getFormData(){
+      const responseMinutes=Number(el.responseMinutes.value||0);
+      const partCost=Number(el.partCost.value||0);
+      const timeCost=responseMinutes*100;
+      const totalCost=timeCost+partCost;
+      return {
+        date:el.date.value,machineName:el.machineName.value,department:el.department.value,troubleSpot:el.troubleSpot.value,
+        cause:el.cause.value,resultReport:el.resultReport.value,vendorName:el.vendorName.value,repairProcedure:el.repairProcedure.value,
+        responseMinutes,partCost,remarks:el.remarks.value,timeCost,totalCost,photos:[...photoDataUrls]
+      };
+    }
+
+    function renderPhotoGrid(containerId,photos,limit,boxClass){
+      const container=document.getElementById(containerId);
+      if(!container) return;
+      container.innerHTML="";
+      const shown=photos.slice(0,limit);
+      if(!shown.length){
+        const box=document.createElement("div");
+        box.className=boxClass;
+        box.innerHTML='<div class="photo-placeholder">まだ写真はありません</div>';
+        container.appendChild(box);
+        return;
+      }
+      shown.forEach(src=>{
+        const box=document.createElement("div");
+        box.className=boxClass;
+        const img=document.createElement("img");
+        img.src=src; img.alt="挿入写真";
+        box.appendChild(img);
+        container.appendChild(box);
+      });
+    }
+
+    
+    function updatePrintPhotoLayout(count){
+      const grid = document.getElementById("ps-photoGrid");
+      if(!grid) return;
+
+      const safeCount = Math.max(0, Math.min(count, 3));
+
+      if(safeCount <= 1){
+        grid.style.gridTemplateColumns = "1fr";
+      } else if(safeCount === 2){
+        grid.style.gridTemplateColumns = "1fr 1fr";
+      } else {
+        grid.style.gridTemplateColumns = "1fr 1fr 1fr";
+      }
+
+      const boxes = grid.querySelectorAll(".ps-photo-box");
+      boxes.forEach((box) => {
+        if(safeCount <= 1){
+          box.style.height = "112mm";
+        } else if(safeCount === 2){
+          box.style.height = "92mm";
+        } else {
+          box.style.height = "78mm";
+        }
+      });
+    }
+
+function updatePreview(){
+      const data=getFormData();
+      setText("timeCost",yen(data.timeCost)); setText("totalCost",yen(data.totalCost));
+      setText("pv-timeCost",yen(data.timeCost)); setText("pv-totalCost",yen(data.totalCost));
+      setText("ps-timeCost",yen(data.timeCost)); setText("ps-totalCost",yen(data.totalCost));
+      setText("pv-date",valueOrDash(data.date)); setText("pv-machineName",valueOrDash(data.machineName)); setText("pv-department",valueOrDash(data.department)); setText("pv-troubleSpot",valueOrDash(data.troubleSpot));
+      setText("pv-cause",valueOrDash(data.cause)); setText("pv-resultReport",valueOrDash(data.resultReport)); setText("pv-vendorName",valueOrDash(data.vendorName)); setText("pv-repairProcedure",valueOrDash(data.repairProcedure)); setText("pv-remarks",valueOrDash(data.remarks));
+      setText("ps-date",valueOrDash(data.date)); setText("ps-machineName",valueOrDash(data.machineName)); setText("ps-department",valueOrDash(data.department)); setText("ps-troubleSpot",valueOrDash(data.troubleSpot));
+      setText("ps-cause",safeClip(data.cause,420)); setText("ps-resultReport",safeClip(data.resultReport,420)); setText("ps-vendorName",valueOrDash(data.vendorName)); setText("ps-repairProcedure",safeClip(data.repairProcedure,220));
+      setText("ps-responseMinutes",`${data.responseMinutes||0} 分`); setText("ps-partCost",yen(data.partCost)); setText("ps-remarks",safeClip(data.remarks,180));
+      renderPhotoGrid("photoPreview",data.photos,data.photos.length,"photo-box");
+      renderPhotoGrid("pv-photoPreview",data.photos,Math.min(data.photos.length,3),"photo-box");
+      renderPhotoGrid("ps-photoGrid",data.photos,Math.min(data.photos.length,3),"ps-photo-box");
+      updatePrintPhotoLayout(Math.min(data.photos.length,3));
+      updatePrintPhotoLayout(Math.min(data.photos.length,3));
+    }
+
+    function resetForm(){
+      el.date.value=todayString(); el.machineName.value=""; el.department.value=""; el.troubleSpot.value=""; el.cause.value=""; el.resultReport.value="";
+      el.vendorName.value=""; el.repairProcedure.value=""; el.responseMinutes.value=0; el.partCost.value=0; el.remarks.value="";
+      photoInput.value=""; photoDataUrls=[]; updatePreview();
+    }
+
+    function escapeHtml(str){return String(str).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");}
+
+    function createSavedItem(data){
+      const wrap=document.createElement("div");
+      wrap.className="saved-item";
+      wrap.innerHTML=`<div class="saved-top"><div><div class="saved-title">${escapeHtml(data.machineName||"機械名称未入力")}</div><div class="saved-sub">${escapeHtml(valueOrDash(data.date))} / ${escapeHtml(data.department||"部署未入力")}</div></div><div class="saved-sub">写真 ${data.photos.length} 枚</div></div><div class="saved-body">${escapeHtml(data.troubleSpot||"不具合箇所未入力")}</div><div class="saved-foot"><span>登録日時：${escapeHtml(new Date().toLocaleString("ja-JP"))}</span><span>合計：${escapeHtml(yen(data.totalCost))}</span></div>`;
+      if(data.photos.length){
+        const grid=document.createElement("div");
+        grid.className="photo-grid"; grid.style.marginTop="10px";
+        data.photos.slice(0,3).forEach(src=>{const box=document.createElement("div"); box.className="photo-box"; const img=document.createElement("img"); img.src=src; box.appendChild(img); grid.appendChild(box);});
+        wrap.appendChild(grid);
+      }
+      return wrap;
+    }
+
+    ids.forEach(id=>{const target=el[id]; target.addEventListener("input",updatePreview); target.addEventListener("change",updatePreview);});
+
+    photoInput.addEventListener("change", async (e)=>{
+      const files=Array.from(e.target.files||[]);
+      photoDataUrls=[];
+      for(const file of files){
+        if(!file.type.startsWith("image/")) continue;
+        const dataUrl=await new Promise(resolve=>{const reader=new FileReader(); reader.onload=()=>resolve(reader.result); reader.readAsDataURL(file);});
+        photoDataUrls.push(dataUrl);
+      }
+      updatePreview();
+    });
+
+    document.getElementById("saveBtn").addEventListener("click",()=>{const data=getFormData(); savedList.prepend(createSavedItem(data)); savedList.style.display="flex"; emptyState.style.display="none"; alert("記録を保存しました。");});
+    document.getElementById("resetBtn").addEventListener("click",resetForm);
+    document.getElementById("printBtn").addEventListener("click",()=>window.print());
+
+    resetForm();
+  </script>
+</body>
+</html>
